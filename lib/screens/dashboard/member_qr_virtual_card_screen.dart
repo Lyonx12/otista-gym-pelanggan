@@ -18,7 +18,7 @@ class MemberCardScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Kartu Member Digital', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text('KARTU MEMBER DIGITAL', style: Theme.of(context).appBarTheme.titleTextStyle),
       ),
       body: Center(
         child: Padding(
@@ -29,12 +29,30 @@ class MemberCardScreen extends StatelessWidget {
             builder: (context, snapshot) {
               
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const CircularProgressIndicator(color: Color(0xFF39FF14));
+                return CircularProgressIndicator(color: Theme.of(context).colorScheme.primaryContainer);
               }
 
               UserModel? userData = snapshot.data;
               String namaLengkap = userData?.namaLengkap ?? 'PELANGGAN GYM';
               bool isAktif = userData?.statusMember ?? false;
+              String? paketAktif = userData?.paketAktif;
+              
+              // Menentukan warna berdasarkan paket berlangganan
+              Color warnaPaket = Theme.of(context).brightness == Brightness.dark ? const Color(0xFF39FF14) : const Color(0xFF106E00);
+              if (isAktif && paketAktif != null) {
+                String p = paketAktif.toLowerCase();
+                if (p.contains('pelajar')) {
+                  warnaPaket = const Color(0xFF00E5FF);
+                } else if (p.contains('umum (1 bulan)')) {
+                  warnaPaket = const Color(0xFFFFEA00);
+                } else if (p.contains('umum (3 bulan)')) {
+                  warnaPaket = const Color(0xFFFF9100);
+                } else if (p.contains('umum (6 bulan)')) {
+                  warnaPaket = const Color(0xFFAA00FF);
+                } else if (p.contains('umum (1 tahun)')) {
+                  warnaPaket = const Color(0xFFD50000);
+                }
+              }
               
               // Menggunakan UID Firebase sebagai isi dari QR Code
               String qrData = userAuth?.uid ?? 'GYM-UNKNOWN-ID';
@@ -42,25 +60,26 @@ class MemberCardScreen extends StatelessWidget {
               return Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Efek Kartu Hologram/Neon (Warna berubah berdasarkan status)
+                  // Efek Kartu Hologram/Neon (Warna berubah berdasarkan status dan paket)
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(32.0),
                     decoration: BoxDecoration(
-                      color: warnaTema.surface,
+                      color: isAktif
+                          ? warnaPaket.withValues(alpha: 0.05)
+                          : Colors.redAccent.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(24),
                       boxShadow: [
                         BoxShadow(
-                          // Bayangan Neon menyala (Hijau jika aktif, Merah jika non-aktif)
                           color: isAktif 
-                              ? const Color(0xFF39FF14).withValues(alpha: 0.3)
+                              ? warnaPaket.withValues(alpha: 0.3)
                               : Colors.redAccent.withValues(alpha: 0.3),
                           blurRadius: 30,
                           spreadRadius: 5,
                         ),
                       ],
                       border: Border.all(
-                        color: isAktif ? const Color(0xFF39FF14) : Colors.redAccent, 
+                        color: isAktif ? warnaPaket : Colors.redAccent, 
                         width: 2,
                       ),
                     ),
@@ -90,11 +109,6 @@ class MemberCardScreen extends StatelessWidget {
                             version: QrVersions.auto,
                             size: 200.0,
                             backgroundColor: Colors.white,
-                            // Menambahkan sedikit logo di tengah QR (opsional, bisa dihapus jika error)
-                            embeddedImage: const AssetImage('assets/images/logo_otista.png'),
-                            embeddedImageStyle: const QrEmbeddedImageStyle(
-                              size: Size(40, 40),
-                            ),
                           ),
                         ),
                         
@@ -113,17 +127,24 @@ class MemberCardScreen extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
-                            color: isAktif 
-                                ? const Color(0xFF39FF14).withValues(alpha: 0.2)
-                                : Colors.redAccent.withValues(alpha: 0.2),
+                            color: userData?.paketMenungguAktivasi != null
+                                ? Colors.orange.withValues(alpha: 0.2)
+                                : (isAktif 
+                                  ? warnaPaket.withValues(alpha: 0.2)
+                                  : Colors.redAccent.withValues(alpha: 0.2)),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
-                            isAktif ? 'MEMBER AKTIF' : 'NON-AKTIF',
+                            userData?.paketMenungguAktivasi != null
+                                ? 'MENUNGGU AKTIVASI'
+                                : (isAktif ? (paketAktif?.toUpperCase() ?? 'MEMBER AKTIF') : 'NON-AKTIF'),
+                            textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: isAktif ? const Color(0xFF39FF14) : Colors.redAccent,
+                              color: userData?.paketMenungguAktivasi != null
+                                  ? Colors.orange
+                                  : (isAktif ? warnaPaket : Colors.redAccent),
                               fontWeight: FontWeight.bold,
-                              letterSpacing: 2,
+                              letterSpacing: 1,
                             ),
                           ),
                         ),
@@ -146,3 +167,6 @@ class MemberCardScreen extends StatelessWidget {
     );
   }
 }
+
+
+

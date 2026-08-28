@@ -1,6 +1,6 @@
 {
-    "name": "aplikasi_gym_pelanggan",
-    "short_name": "aplikasi_gym_pelanggan",
+    "name": "Otista",
+    "short_name": "Otista",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

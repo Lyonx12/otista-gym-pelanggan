@@ -1,0 +1,88 @@
+{
+  "inventaris": {
+    "OaGChLUFdMGp0loJsXTN": {
+      "nama_barang": "suplemen",
+      "kategori": "Suplemen",
+      "created_at": {
+        "_seconds": 1785490256,
+        "_nanoseconds": 783000000
+      },
+      "stok": 100
+    },
+    "sYBBbAhLnho2N1cpJ7Oq": {
+      "kategori": "Minuman",
+      "nama_barang": "air mineral",
+      "stok": 100
+    }
+  },
+  "jadwal_kelas": {
+    "L7w3tr2hB5LgXneORMwH": {
+      "nama_kelas": "paket gratis 2 pertemuan",
+      "instruktur": "Hanna",
+      "waktu": "13:00 - 15:00",
+      "kuota_maksimal": 5,
+      "kuota_terisi": 0
+    },
+    "wa4sC8T2GWOIv8sgvf0p": {
+      "nama_kelas": "paket full day",
+      "instruktur": "H",
+      "waktu": "07:00 - 12:00",
+      "kuota_maksimal": 15,
+      "kuota_terisi": 0
+    }
+  },
+  "notifikasi": {
+    "6KKAsDY3VAcuAGmxCWup": {
+      "judul": "Selamat Datang!",
+      "pesan": "Akun gym Anda berhasil aktif.",
+      "waktu": {
+        "_seconds": 1784738994,
+        "_nanoseconds": 0
+      },
+      "belum_dibaca": "true"
+    }
+  },
+  "pengaduan": {
+    "QfBVVvsobQtLUjt60DCx": {
+      "pelapor": "087800000000@otistagym.com",
+      "deskripsi": "dumble belah",
+      "kategori": "Alat Gym",
+      "foto_url": "",
+      "tanggal": {
+        "_seconds": 1784808211,
+        "_nanoseconds": 907000000
+      },
+      "status": "Diproses"
+    }
+  },
+  "staff_users": {
+    "jYPhIQ2OxiX7IQesd1xrCO68DAI2": {
+      "email": "owner@otistagym.com",
+      "role": "owner",
+      "nama_lengkap": "Mohamed"
+    },
+    "wwHKlfebCUPt3CzITtdIMT2V9E32": {
+      "email": "resepsionis@otistagym.com",
+      "nama_lengkap": "resepsionis",
+      "role": "receptionist"
+    }
+  },
+  "users": {
+    "1pMt73SapvTZZNFdyHwk0c3TiI22": {
+      "nama_lengkap": "Hanna Sabatina",
+      "no_telepon": "087800000000",
+      "email": "handose911@gmail.ccm",
+      "role": "user"
+    },
+    "STrMGOpe7wdc6XP1TZs0Htsgxvy2": {
+      "nama_lengkap": "H",
+      "tanggal_berakhir_member": null,
+      "status_member": false,
+      "no_telepon": "087800000001",
+      "created_at": {
+        "_seconds": 1784976755,
+        "_nanoseconds": 427000000
+      }
+    }
+  }
+}

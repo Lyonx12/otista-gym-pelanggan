@@ -32,17 +32,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final primaryContainer = theme.colorScheme.primaryContainer;
+    final onSurface = theme.colorScheme.onSurface;
+    final bgColor = theme.scaffoldBackgroundColor;
+    
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: bgColor,
       body: SafeArea(
         child: Column(
           children: [
             // Tombol Lewati (Skip)
             Align(
               alignment: Alignment.topRight,
-              child: TextButton(
-                onPressed: () => _menujuLogin(context),
-                child: const Text('Lewati', style: TextStyle(color: Colors.grey)),
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8.0, top: 8.0),
+                child: TextButton(
+                  onPressed: () => _menujuLogin(context),
+                  child: Text('Lewati', style: TextStyle(color: onSurface.withValues(alpha: 0.8), fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.1)),
+                ),
               ),
             ),
             
@@ -61,6 +70,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     _dataOnboarding[index]["judul"]!,
                     _dataOnboarding[index]["deskripsi"]!,
                     _dapatkanIkon(_dataOnboarding[index]["ikon"]!),
+                    isDark,
+                    primaryContainer,
+                    onSurface,
                   );
                 },
               ),
@@ -76,33 +88,53 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Row(
                     children: List.generate(
                       _dataOnboarding.length,
-                      (index) => _buatTitikIndikator(index),
+                      (index) => _buatTitikIndikator(index, primaryContainer, isDark),
                     ),
                   ),
                   
                   // Tombol Lanjut / Mulai
-                  ElevatedButton(
-                    onPressed: () {
-                      if (_halamanSaatIni == _dataOnboarding.length - 1) {
-                        _menujuLogin(context);
-                      } else {
-                        _pageController.nextPage(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeIn,
-                        );
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF39FF14),
-                      foregroundColor: Colors.black,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  Container(
+                    decoration: BoxDecoration(
+                      boxShadow: [
+                        BoxShadow(
+                          color: primaryContainer.withValues(alpha: isDark ? 0.4 : 0.6),
+                          blurRadius: isDark ? 20 : 10,
+                          spreadRadius: isDark ? 2 : 1,
+                        ),
+                      ],
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(
-                      _halamanSaatIni == _dataOnboarding.length - 1 ? 'Mulai' : 'Lanjut',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    child: ElevatedButton(
+                      onPressed: () {
+                        if (_halamanSaatIni == _dataOnboarding.length - 1) {
+                          _menujuLogin(context);
+                        } else {
+                          _pageController.nextPage(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeIn,
+                          );
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: primaryContainer,
+                        foregroundColor: theme.colorScheme.onPrimaryContainer,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _halamanSaatIni == _dataOnboarding.length - 1 ? 'Mulai' : 'Lanjut',
+                            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.arrow_forward, size: 20),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -115,38 +147,55 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   // Fungsi Pembantu untuk membuat konten halaman
-  Widget _buatHalamanKonten(String judul, String deskripsi, IconData ikon) {
+  Widget _buatHalamanKonten(String judul, String deskripsi, IconData ikon, bool isDark, Color primaryContainer, Color onSurface) {
     return Padding(
-      padding: const EdgeInsets.all(40.0),
+      padding: const EdgeInsets.symmetric(horizontal: 40.0),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.all(30),
+            width: 200,
+            height: 200,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFF39FF14).withValues(alpha: 0.1),
+              color: Colors.transparent,
+              border: Border.all(
+                color: primaryContainer.withValues(alpha: 0.3),
+                width: 1,
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF39FF14).withValues(alpha: 0.2),
-                  blurRadius: 50,
+                  color: primaryContainer.withValues(alpha: 0.05),
+                  blurRadius: 40,
                   spreadRadius: 10,
                 ),
               ],
             ),
-            child: Icon(ikon, size: 100, color: const Color(0xFF39FF14)),
+            child: Center(
+              child: Icon(
+                ikon, 
+                size: 90, 
+                color: primaryContainer,
+                shadows: [
+                  Shadow(
+                    color: primaryContainer.withValues(alpha: 0.5),
+                    blurRadius: isDark ? 20 : 10,
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 50),
           Text(
             judul,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+            style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: onSurface, letterSpacing: -0.5),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           Text(
             deskripsi,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 16, color: Colors.grey, height: 1.5),
+            style: TextStyle(fontSize: 16, color: onSurface.withValues(alpha: 0.7), height: 1.6),
           ),
         ],
       ),
@@ -154,15 +203,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   // Fungsi Pembantu untuk menggambar titik
-  Widget _buatTitikIndikator(int index) {
+  Widget _buatTitikIndikator(int index, Color primaryContainer, bool isDark) {
+    bool isActive = _halamanSaatIni == index;
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
+      duration: const Duration(milliseconds: 300),
       margin: const EdgeInsets.only(right: 8),
       height: 8,
-      width: _halamanSaatIni == index ? 24 : 8,
+      width: isActive ? 24 : 8,
       decoration: BoxDecoration(
-        color: _halamanSaatIni == index ? const Color(0xFF39FF14) : Colors.grey,
+        color: isActive ? primaryContainer : (isDark ? Colors.grey.shade800 : Colors.grey.shade300),
         borderRadius: BorderRadius.circular(4),
+        boxShadow: isActive ? [
+          BoxShadow(
+            color: primaryContainer.withValues(alpha: 0.5),
+            blurRadius: isDark ? 8 : 4,
+          ),
+        ] : null,
       ),
     );
   }

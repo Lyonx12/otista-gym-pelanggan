@@ -1,12 +1,12 @@
 class PaketModel {
-  final String idPaket;
+  final String kodePaket;
   final String namaPaket;
   final String deskripsi;
   final int harga;
   final int masaAktifHari;
 
   PaketModel({
-    required this.idPaket,
+    required this.kodePaket,
     required this.namaPaket,
     required this.deskripsi,
     required this.harga,
@@ -16,7 +16,7 @@ class PaketModel {
   // Fungsi mengubah data dari Firebase (Map/JSON) menjadi Objek Dart
   factory PaketModel.fromMap(Map<String, dynamic> map, String documentId) {
     return PaketModel(
-      idPaket: documentId,
+      kodePaket: documentId,
       namaPaket: map['nama_paket'] ?? '',
       deskripsi: map['deskripsi'] ?? '',
       // Penggunaan toInt() mencegah error jika Firebase mengembalikan tipe double

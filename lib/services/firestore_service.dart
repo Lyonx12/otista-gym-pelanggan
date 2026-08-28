@@ -13,10 +13,10 @@ class FirestoreService {
   // =======================================================================
   // 1. FUNGSI PROFIL: MENGAMBIL DATA USER (REAL-TIME)
   // =======================================================================
-  // Menggunakan Stream agar jika status member diubah dari dashboard Admin,
+  // Menggunakan Stream agar jika status member diubah dari dashboard Petugas,
   // tampilan di aplikasi pelanggan akan otomatis berubah seketika.
-  Stream<UserModel?> streamProfilUser(String uid) {
-    return _db.collection('users').doc(uid).snapshots().map((snapshot) {
+  Stream<UserModel?> streamProfilUser(String kunci_pengguna) {
+    return _db.collection('users').doc(kunci_pengguna).snapshots().map((snapshot) {
       if (snapshot.exists && snapshot.data() != null) {
         return UserModel.fromMap(snapshot.data() as Map<String, dynamic>, snapshot.id);
       }
@@ -44,15 +44,31 @@ class FirestoreService {
   // =======================================================================
   // 3. FUNGSI TRANSAKSI: BOOKING KELAS / PAKET
   // =======================================================================
-  Future<bool> bookingPaket(String uid, String idPaket, String namaPaket) async {
+  Future<bool> bookingPaket(String kunci_pengguna, String kodePaket, String namaPaket, String metodePembayaran) async {
     try {
+      String statusTrx = metodePembayaran == 'Cash' ? 'Menunggu Pembayaran' : 'Menunggu Aktivasi';
+
       // Menyimpan riwayat transaksi ke dalam sub-koleksi user tersebut
-      await _db.collection('users').doc(uid).collection('riwayat_transaksi').add({
-        'id_paket': idPaket,
+      DocumentReference trxRef = await _db.collection('users').doc(kunci_pengguna).collection('riwayat_transaksi').add({
+        'kode_paket': kodePaket,
         'nama_paket': namaPaket,
         'tanggal_booking': FieldValue.serverTimestamp(),
-        'status': 'Menunggu Pembayaran', // Status default
+        'metode_pembayaran': metodePembayaran,
+        'status': statusTrx,
+          'kode_pelanggan': kunci_pengguna,
+          'nama_pelanggan': 'Pelanggan', // Ideally fetched or passed in
       });
+
+      // Jika bukan Cash (artinya sudah lunas secara sistem virtual), 
+      // tandai user memiliki paket yang menunggu diaktivasi di gym.
+      if (metodePembayaran != 'Cash') {
+        await _db.collection('users').doc(kunci_pengguna).update({
+          'paket_menunggu_aktivasi': kodePaket,
+          'nama_paket_menunggu': namaPaket,
+          'kode_transaksi_menunggu': trxRef.id,
+        });
+      }
+
       return true;
     } catch (e) {
       debugPrint("Sistem: Gagal melakukan booking. Error: $e");
